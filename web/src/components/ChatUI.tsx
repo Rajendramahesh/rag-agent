@@ -11,7 +11,9 @@ export interface Message {
 const sessionId = crypto.randomUUID();
 
 export default function ChatUI() {
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Message[]>([
+    { role: "assistant", text: "Hello! I'm the HR Policy Copilot. I can answer questions about company policies \u2014 benefits, leave, conduct, onboarding, remote work, and more. What would you like to know?" }
+  ]);
   const [isStreaming, setIsStreaming] = useState(false);
   const streamingRef = useRef(false);
 
@@ -53,7 +55,7 @@ export default function ChatUI() {
 
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-      <MessageList messages={messages} />
+      <MessageList messages={messages} isStreaming={isStreaming} />
       <MessageInput onSend={handleSend} disabled={isStreaming} />
     </div>
   );

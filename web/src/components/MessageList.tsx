@@ -4,9 +4,10 @@ import type { Message } from "./ChatUI";
 
 interface Props {
   messages: Message[];
+  isStreaming: boolean;
 }
 
-export default function MessageList({ messages }: Props) {
+export default function MessageList({ messages, isStreaming }: Props) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -34,28 +35,42 @@ export default function MessageList({ messages }: Props) {
         .assistant-markdown code { background: rgba(0,0,0,0.07); padding: 0.15em 0.3em; border-radius: 3px; font-size: 0.9em; }
         .assistant-markdown pre { background: rgba(0,0,0,0.07); padding: 0.6em; border-radius: 6px; overflow-x: auto; }
         .assistant-markdown pre code { background: none; padding: 0; }
+        .thinking-dots { display: flex; gap: 4px; padding: 4px 0; }
+        .thinking-dots span {
+          width: 8px; height: 8px; border-radius: 50%;
+          background: #6366f1; opacity: 0.4;
+          animation: dot-pulse 1.4s ease-in-out infinite;
+        }
+        .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes dot-pulse {
+          0%, 80%, 100% { opacity: 0.4; transform: scale(1); }
+          40% { opacity: 1; transform: scale(1.2); }
+        }
       `}</style>
-      {messages.length === 0 && (
-        <p style={{ color: "#888", textAlign: "center", marginTop: 64 }}>
-          Ask a question about HR policies to get started.
-        </p>
-      )}
       {messages.map((msg, i) => (
         <div
           key={i}
           style={{
             alignSelf: msg.role === "user" ? "flex-end" : "flex-start",
-            background: msg.role === "user" ? "#0071e3" : "#f0f0f0",
-            color: msg.role === "user" ? "#fff" : "#222",
+            background: msg.role === "user" ? "#1a1a2e" : "#ffffff",
+            color: msg.role === "user" ? "#ffffff" : "#1e1e1e",
             padding: "10px 14px",
             borderRadius: 12,
             maxWidth: "80%",
             whiteSpace: msg.role === "user" ? "pre-wrap" : undefined,
             wordBreak: "break-word",
             lineHeight: 1.5,
+            boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
           }}
         >
-          {msg.role === "user" ? msg.text : (
+          {msg.role === "assistant" && msg.text === "" && isStreaming ? (
+            <div className="thinking-dots">
+              <span /><span /><span />
+            </div>
+          ) : msg.role === "user" ? (
+            msg.text
+          ) : (
             <div className="assistant-markdown">
               <ReactMarkdown>{msg.text}</ReactMarkdown>
             </div>

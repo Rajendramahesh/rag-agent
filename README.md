@@ -53,6 +53,41 @@ You can replace or add your own `.pdf`, `.txt`, or `.md` files before ingesting.
 - **AI Model:** Gemini 2.5 Flash
 - **Auth to GCP:** Application Default Credentials (no service account keys)
 
+## Architecture Decisions
+
+### 2-Tier Architecture (Source of Truth)
+
+The system is deliberately split into two tiers:
+
+- **Tier 1 — Storage & Retrieval:**
+  - **GCS bucket** is the authoritative source of truth. Raw HR policy documents live here.
+  - **Vertex AI RAG Engine** is the retrieval layer. Documents are imported from GCS into the RAG corpus, which chunks, embeds, and indexes them for semantic search. The corpus is a derived view of GCS and can always be rebuilt by re-running `ingest_docs.py`.
+- **Tier 2 — Application:** The backend (FastAPI server, ADK agent, RAG tools) and the React frontend. Entirely stateless — no data is stored here. The agent queries Vertex AI RAG Engine for relevant passages and uses Gemini to generate answers.
+
+This separation means HR documents can be updated independently of application code, and the corpus can be fully re-ingested without touching the application.
+
+## Future Plans
+
+### Private Cloud Deployment (VPC)
+
+To restrict access to employees only and eliminate public exposure:
+
+- Deploy the backend into a GCP VPC with private subnets (no public IP)
+- Expose the service only via an internal load balancer, reachable only from within the corporate network
+- Connect employees via Cloud VPN or Cloud Interconnect
+- Lock down the GCS bucket and Vertex AI APIs to the VPC using VPC Service Controls
+
+This makes the agent a true private cloud service — inaccessible from the public internet and visible only to employees on the company network.
+
+### Containerisation & Scaling (Docker + Kubernetes)
+
+- Package the backend and frontend as Docker images
+- Deploy to a Kubernetes cluster (e.g. GKE) using `Deployment` resources
+- Add a `HorizontalPodAutoscaler` (HPA) to scale pods automatically under load
+- Place a Kubernetes `Service` (LoadBalancer type) in front of the pods to distribute traffic evenly
+
+This enables the system to handle many concurrent employees without manual intervention and makes deployments and rollbacks straightforward.
+
 ## Project structure
 
 ```
@@ -178,6 +213,7 @@ Create `app/.env` from `app/.env.example` and fill in these values:
 | `GCP_LOCATION` | GCP region (defaults to `us-central1`) | `us-central1` |
 | `GCS_BUCKET` | Name of your GCS bucket for documents | `hr-copilot-docs-jd` |
 | `RAG_CORPUS_NAME` | Full resource name of your RAG Engine corpus | `projects/hr-copilot-jd/locations/us-central1/ragCorpora/123456` |
+| `GOOGLE_GENAI_USE_VERTEXAI` | Must be `true` — tells the Google GenAI SDK to use Vertex AI | `true` |
 
 The frontend has no environment variables — the backend URL is hardcoded to `http://localhost:8000`.
 

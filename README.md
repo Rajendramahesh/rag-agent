@@ -3,7 +3,7 @@
 A local chatbot that answers HR questions using AI and your company's policy documents.
 
 ## Demo 
-![demo](https://github.com/user-attachments/assets/4052eb76-6015-47b6-b52f-420659ce1993")
+![demo](https://github.com/user-attachments/assets/761a2c69-d280-4cc6-b943-246e424b5de2/)
 
 
 

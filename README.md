@@ -3,7 +3,7 @@
 A local chatbot that answers HR questions using AI and your company's policy documents.
 
 ## Demo 
-![demo](https://github.com/Rajendramahesh/rag-agent/issues/1#issue-496172373)
+![demo](https://github.com/user-attachments/assets/4052eb76-6015-47b6-b52f-420659ce1993"/)
 
 
 
